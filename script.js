@@ -1,168 +1,96 @@
-function showmenu(){
-    const nav = document.querySelector(".nav-elements");
-    const navbar = document.querySelector("nav");
-    const login = document.querySelector(".button")
-
-    nav.style.display = "flex";
-    nav.style.flexDirection = "column"
-    nav.style.backgroundColor= "white"
-    login.style.display="none";
-    navbar.style.height = "60%"
-    navbar.style.display = "flex"
-    nav.style.padding = "30px 0" 
-
+function maskPassword(pass){
+    let str = ""
+    for (let index = 0; index < pass.length; index++) {
+        str  += "*"
+    }
+    return str
 }
 
-const form = document.querySelector(".form-pop");
-const sectionBlur = document.querySelector("section");
+function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(
+        () => {
+          /* clipboard successfully set */
+          document.getElementById("alert").style.display = "inline"
+          setTimeout(() => {
+            document.getElementById("alert").style.display = "none"
+          }, 2000);
 
-function loginPop(){
-    sectionBlur.style.filter="blur(20px)";
-    form.style.display="flex";
-    form.style.backgroundColor="white";
-    form.style.zIndex="10"
-    gsap.from(".form-pop",{
-        y:-100,
-        opacity:0,
-        duration:1
+        },
+        () => {
+          /* clipboard write failed */
+          alert("Clipboard copying failed")
+        },
+      );
+  }
+
+const deletePassword = (website)=>{
+    let data = localStorage.getItem("passwords")
+    let arr = JSON.parse(data);
+    arrUpdated = arr.filter((e)=>{
+        return e.website != website
     })
-}
-
-const signform = document.querySelector(".sign-pop");
-
-var check=0;
-
-
-function signupForm(){
-    sectionBlur.style.filter="blur(20px)";
-    signform.style.display="flex";
-    signform.style.backgroundColor="white";
-    form.style.display="none";
-   
-}
-
-function loginform(){
-
-    sectionBlur.style.filter="blur(20px)";
-    form.style.display="flex";
-    form.style.backgroundColor="white";
-    signform.style.display="none";
+    localStorage.setItem("passwords", JSON.stringify(arrUpdated))
+    alert(`Successfully deleted ${website}'s password`)
+    showPasswords()
 
 }
 
-function loginwindow(){
-    form.style.display="none";
-    sectionBlur.style.filter="none";
+// Logic to fill the table
+const showPasswords = () => {
+    let tb = document.querySelector("table")
+    let data = localStorage.getItem("passwords")
+    if (data == null || JSON.parse(data).length == 0) {
+        tb.innerHTML = "No Data To Show"
+    }
+    else {
+        tb.innerHTML =  `<tr>
+        <th>Website</th>
+        <th>Username</th>
+        <th>Password</th>
+        <th>Delete</th>
+    </tr> `
+        let arr = JSON.parse(data);
+        let str = ""
+        for (let index = 0; index < arr.length; index++) {
+            const element = arr[index];
 
+            str += `<tr>
+    <td>${element.website} <img onclick="copyText('${element.website}')" src="./copy.svg" alt="Copy Button" width="10" width="10" height="10">
+    </td>
+    <td>${element.username} <img onclick="copyText('${element.username}')" src="./copy.svg" alt="Copy Button" width="10" width="10" height="10">
+    </td>
+    <td>${maskPassword(element.password)} <img onclick="copyText('${element.password}')" src="./copy.svg" alt="Copy Button" width="10" width="10" height="10">
+    </td>
+    <td><button class="btnsm" onclick="deletePassword('${element.website}')">Delete</button></td>
+        </tr>`
+        }
+        tb.innerHTML = tb.innerHTML + str
+
+    }
+    website.value = ""
+    username.value = ""
+    password.value = ""
 }
 
-function signwindow(){
-    signform.style.display="none";
-    sectionBlur.style.filter="none";
-
-}
-
-
-
-gsap.from(".leftmain h1 , .leftmain span",{
-    x:-100,
-    opacity:0,
-    stagger:0.3,
-    duration:1
+console.log("Working");
+showPasswords()
+document.querySelector(".btn").addEventListener("click", (e) => {
+    e.preventDefault()
+    console.log("Clicked....")
+    console.log(username.value, password.value)
+    let passwords = localStorage.getItem("passwords")
+    console.log(passwords)
+    if (passwords == null) {
+        let json = []
+        json.push({website: website.value, username: username.value, password: password.value })
+        alert("Password Saved");
+        localStorage.setItem("passwords", JSON.stringify(json))
+    }
+    else {
+        let json = JSON.parse(localStorage.getItem("passwords"))
+        json.push({ website: website.value, username: username.value, password: password.value })
+        alert("Password Saved");
+        localStorage.setItem("passwords", JSON.stringify(json))
+    }
+    showPasswords()
 })
-
-
-
-
-
-gsap.from("#one",{
-    y:-200,
-    duration:1,
-    opacity:0,
-    delay:0.5
-
-})
-gsap.from("#two",{
-    y:200,
-    duration:1,
-    opacity:0,
-    delay:0.5
-
-})
-
-gsap.from("#three",{
-    y:-200,
-    duration:1,
-    opacity:0,
-    delay:0.5
-
-})
-
-gsap.to("#explore",{
-    y:20,
-    repeat:-1,
-    yoyo:true,
-    duration:0.7
-})
-
-
-gsap.from("#first",{
-    scale:0,
-    opacity:0 ,
-    duration:1,
-    scrollTrigger:{
-
-        trigger:"#first",
-        scroller:"body"
-
-    },
-})
-
-gsap.from("#second",{
-    scale:0,
-    opacity:0  ,
-    duration:1,
-    scrollTrigger:{
-
-        trigger:"#first",
-        scroller:"body"
-
-    },
-})
-
-gsap.from("#third",{
-    scale:0,
-    opacity:0  ,
-    duration:1,
-    scrollTrigger:{
-
-        trigger:"#first",
-        scroller:"body"
-
-    },
-})
-
-gsap.to(".main3 button",{
-    y:20,
-    repeat:-1,
-    yoyo:true,
-    duration:0.7
-})
-
-
-gsap.from(".packages-box",{
-    scale:0,
-    opacity:0 ,
-    duration:1,
-    scrollTrigger:{
-
-        trigger:".packages-box",
-        scroller:"body"
-
-    },
-})
-
-
-
-
-
